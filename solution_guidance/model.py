@@ -50,7 +50,7 @@ def _model_train(df,tag,test=False,regressor=None):
         n_samples = int(np.round(0.3 * X.shape[0]))
         subset_indices = np.random.choice(np.arange(X.shape[0]),n_samples,
                                           replace=False).astype(int)
-        mask = np.in1d(np.arange(y.size),subset_indices)
+        mask = np.isin(np.arange(y.size),subset_indices)
         y=y[mask]
         X=X[mask]
         dates=dates[mask]
@@ -60,14 +60,14 @@ def _model_train(df,tag,test=False,regressor=None):
                                                         shuffle=True, random_state=42)
     ## train a regression model
     param_grid_rf = {
-    'reg__criterion': ['mse','mae'],
+    'reg__criterion': ['squared_error','absolute_error'],
     'reg__n_estimators': [10,15,20,25]
     }
 
     pipe_rf = Pipeline(steps=[('scaler', StandardScaler()),
                               ('reg', regressorsList[regressor])])
     
-    grid = GridSearchCV(pipe_rf, param_grid=param_grid_rf, cv=5, iid=False, n_jobs=-1)
+    grid = GridSearchCV(pipe_rf, param_grid=param_grid_rf, cv=5, n_jobs=-1)
     print("... using model: {}".format(regressor))
     grid.fit(X_train, y_train)
     y_pred = grid.predict(X_test)

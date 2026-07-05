@@ -22,12 +22,17 @@ app = Flask(__name__)
 def send_js(path):
     return send_from_directory(LOGS_DIR, path)
 
-@app.before_first_request
+# Startup logic
+global_data = None
+global_models = None
+
 def startup():
     global global_data, global_models
     print(".. loading models")
     global_data,global_models = model_load(training=False)
     print(".. all models loaded")
+
+startup()
 
 @app.route("/")
 def landing():

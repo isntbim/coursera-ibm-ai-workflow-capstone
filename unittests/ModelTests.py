@@ -58,6 +58,37 @@ class ModelTest(unittest.TestCase):
         print(result)
         self.assertTrue(180000 <= result['y_pred'][0] <= 200000)
 
+    def test_04_logging(self):
+        """
+        test the logging functionality
+        """
+        from datetime import date
+        today = date.today()
+        logdir = os.path.join(PARENT_DIR, "static", "logs")
+        logfile = os.path.join(logdir, "example-predict-{}-{}.log.csv".format(today.year, today.month))
+        
+        # Remove logfile if it exists to start fresh
+        if os.path.exists(logfile):
+            try:
+                os.remove(logfile)
+            except OSError:
+                pass
+            
+        # Trigger logging via prediction
+        country = 'all'
+        year = '2018'
+        month = '01'
+        day = '05'
+        model_predict(country, year, month, day, test=True)
+        
+        # Verify logfile exists and contains the logged query info
+        self.assertTrue(os.path.exists(logfile))
+        
+        with open(logfile, 'r') as f:
+            content = f.read()
+            self.assertIn('unique_id', content)
+            self.assertIn('all', content)
+
         
 ### Run the tests
 if __name__ == '__main__':

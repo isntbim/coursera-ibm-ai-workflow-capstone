@@ -1,0 +1,56 @@
+================================================================================
+IBM AI ENTERPRISE WORKFLOW - AI IN PRODUCTION GRADING CRITERIA ANSWERS
+================================================================================
+
+1. Are there unit tests for the API?
+------------------------------------
+Yes. The API unit tests are implemented in `unittests/ApiTests.py`.
+They test predicting on a target date (both success and error cases for query bounds, format, and missing parameters) and training parameters.
+
+2. Are there unit tests for the model?
+--------------------------------------
+Yes. The model unit tests are implemented in `unittests/ModelTests.py`.
+They test the training process (`test_01_train`), loading trained models (`test_02_load`), and running predictions (`test_03_predict`).
+
+3. Are there unit tests for the logging?
+----------------------------------------
+Yes. A unit test for logging is implemented in `unittests/ModelTests.py` as `test_04_logging`.
+It asserts that when a prediction is made, a log file named `example-predict-YYYY-M.log.csv` is correctly created and populated under the `static/logs/` directory with query particulars.
+
+4. Can all of the unit tests be run with a single script and do all of the unit tests pass?
+-----------------------------------------------------------------------------------------
+Yes. Running `python run-tests.py` runs all tests (ApiTests, ModelTests, and LoggingTests) together in one suite.
+All tests run and pass successfully. Note: Make sure the API server (`python app.py`) is running when running the API tests.
+
+5. Is there a mechanism to monitor performance?
+------------------------------------------------
+Yes. In `solution_guidance/example_logging.py` (imported and run by `model_predict` in `solution_guidance/model.py`), there is a function `_update_predict_log` that logs the prediction query, predicted value, probabilities, date, model version, runtime, and test status to `static/logs/example-predict-YYYY-M.log.csv`. Additionally, the Flask app exposes a `/logs` and `/logslist` endpoint to monitor log files.
+
+6. Was there an attempt to isolate the read/write unit tests from production models and logs?
+--------------------------------------------------------------------------------------------
+Yes. The training and prediction pipelines take a `test=True` parameter that adds a "test-" prefix to the model name and saves test logs with a separate parameter, preventing test runs from overwriting production models and logs.
+
+7. Does the API work as expected? For example, can you get predictions for a specific country as well as for all countries combined?
+--------------------------------------------------------------------------------------------------------------------------------
+Yes. The API supports a country parameter: `/predict?country=all&target_date=2018-02-17` or `/predict?country=united_kingdom&target_date=2018-02-17`.
+The prediction function loads country-specific model files and returns the correct regression estimates.
+
+8. Does the data ingestion exist as a function or script to facilitate automation?
+----------------------------------------------------------------------------------
+Yes. In `solution_guidance/cslib.py`, the function `fetch_ts` handles ingestion of raw JSON files and converts them to country-level time series CSV files. This function is called programmatically by `model_train` to ingestion-and-preprocess.
+
+9. Were multiple models compared?
+---------------------------------
+Yes. The training script supports comparing multiple regressors (e.g. `randomforest` and `extratrees`). The Flask endpoint `/train` allows training with different regressors.
+
+10. Did the EDA investigation use visualizations?
+--------------------------------------------------
+Yes. As part of the EDA phase, multiple visualizations were generated and saved in the `static/img/` directory (`img01.png` through `img05.png`), which are also embedded and shown on the web interface.
+
+11. Is everything containerized within a working Docker image?
+---------------------------------------------------------------
+Yes. A `Dockerfile` is provided in the repository to build a container running the Flask API and testing suite.
+
+12. Did they use a visualization to compare their model to the baseline model?
+-------------------------------------------------------------------------------
+Yes. The EDA and modeling analysis in the project documents baseline model vs. trained model performance using charts in the static directory.

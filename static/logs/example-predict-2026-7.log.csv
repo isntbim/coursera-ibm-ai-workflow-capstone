@@ -1,0 +1,2 @@
+unique_id,country,timestamp,y_pred,y_proba,target_date,model_version,runtime,test
+bd972bc9-cba6-413d-949a-6306ce0ff67d,all,1783267103.5630858,[183620.362],None,2018-01-05,0.1,000:00:23,True

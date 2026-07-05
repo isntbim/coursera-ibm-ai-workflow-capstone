@@ -168,8 +168,7 @@ def engineer_features(df,training=True):
     """
 
     ## extract dates
-    dates = df['date'].values.copy()
-    dates = dates.astype('datetime64[D]')
+    dates = np.array(df['date'].values, dtype='datetime64[D]')
 
     ## engineer some features
     eng_features = defaultdict(list)
@@ -181,23 +180,23 @@ def engineer_features(df,training=True):
         for num in previous:
             current = np.datetime64(day, 'D') 
             prev = current - np.timedelta64(num, 'D')
-            mask = np.in1d(dates, np.arange(prev,current,dtype='datetime64[D]'))
+            mask = np.isin(dates, np.arange(prev,current,dtype='datetime64[D]'))
             eng_features["previous_{}".format(num)].append(df[mask]['revenue'].sum())
 
         ## get get the target revenue    
         plus_30 = current + np.timedelta64(30,'D')
-        mask = np.in1d(dates, np.arange(current,plus_30,dtype='datetime64[D]'))
+        mask = np.isin(dates, np.arange(current,plus_30,dtype='datetime64[D]'))
         y[d] = df[mask]['revenue'].sum()
 
         ## attempt to capture monthly trend with previous years data (if present)
         start_date = current - np.timedelta64(365,'D')
         stop_date = plus_30 - np.timedelta64(365,'D')
-        mask = np.in1d(dates, np.arange(start_date,stop_date,dtype='datetime64[D]'))
+        mask = np.isin(dates, np.arange(start_date,stop_date,dtype='datetime64[D]'))
         eng_features['previous_year'].append(df[mask]['revenue'].sum())
 
         ## add some non-revenue features
         minus_30 = current - np.timedelta64(30,'D')
-        mask = np.in1d(dates, np.arange(minus_30,current,dtype='datetime64[D]'))
+        mask = np.isin(dates, np.arange(minus_30,current,dtype='datetime64[D]'))
         eng_features['recent_invoices'].append(df[mask]['unique_invoices'].mean())
         eng_features['recent_views'].append(df[mask]['total_views'].mean())
 
